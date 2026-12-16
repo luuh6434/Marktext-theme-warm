@@ -1,0 +1,734 @@
+/* ==================================================================
+ * MarkText v0.24.0 暖调编辑风 — Warm Editorial CN (Windows 10/11 版)
+ * ------------------------------------------------------------------
+ * 简介与核心特点：
+ *   1. 暖调编辑美学：960px 舒适版心，正文暖炭黑配淡暖引用块，保留 H2 招牌
+ *      暖色色块标签（兼容原生标题折叠与 125%/150% DPI 缩放无缝贴合），
+ *      H1/H3–H6 采用克制暖墨色阶梯。
+ *   2. 一键切换主题色：只需修改顶部 --accent 变量即可在 5 组预设暖色间切换，
+ *      选区与滚动条采用中性暖灰，换色自然不串色。
+ *   3. Windows ClearType 专调：优先 Segoe UI + 微软雅黑 + Segoe UI Emoji，
+ *      代码优先 JetBrains Mono / Cascadia Code / Consolas；全站加粗统一
+ *      700 原生字重，配合 1.8 行距、0.015em 字距与 8px 细滚动条。
+ *   4. 固定列宽低噪声表格：全表锁定 table-layout: fixed，编辑时不抖动；内置
+ *      2 / 3 / 5 / 9 列智能比例排版，8 列以上宽表自动横向滚动。
+ *   5. 完整编辑器兼容：不干扰代码块原生语言选择栏与复制按钮，适配 MarkText
+ *      v0.24.0（@muyajs/core）桌面端交互与细节样式。
+ *   6. A4 打印与 PDF 导出：内置 @page 与 @media print 规则，自动适配纸张宽
+ *      度与紧凑行距，支持长表与长代码块自然跨页，表头跨页自动重复。
+ *
+ * 使用方法：
+ *   设置 → 主题 → Custom CSS，粘贴本文件全部内容即可生效。
+ * ================================================================== */
+
+html:root,
+body {
+  /* ================================================================
+   * 【一键暖色切换区】只需改 --accent 这一行：
+   *   暖陶橙心（默认推荐）: #d96452
+   *   原版亮橙心          : #ef7060
+   *   焦糖琥珀（更沉稳）  : #b86b35
+   *   枫叶红棕（书卷气）  : #a64b3c
+   *   暖茶橄榄（护眼复古）: #6e6a43
+   * ================================================================ */
+  --accent: #d96452;
+
+  /* 私有暖墨色标题阶梯（防内置主题覆盖） */
+  --wh1: #1d1916;
+  --wh2: #241d19;
+  --wh3: #28221e;
+  --wh4: #352f2b;
+  --wh5: #4f4842;
+  --wh6: #786f69;
+
+  /* ---------- 强覆盖桌面 UI 与编辑器变量 ---------- */
+  --themeColor: var(--accent) !important;
+  --theme-color: var(--accent) !important;
+  --focusColor: var(--accent) !important;
+  --linkColor: var(--accent) !important;
+  --link-color: var(--accent) !important;
+  --buttonPrimaryBgColor: var(--accent) !important;
+  --buttonFocusBorder: 1px solid var(--accent) !important;
+
+  --headingColor: var(--wh1) !important;
+  --h1Color: var(--wh1) !important;
+  --h2Color: var(--wh2) !important;
+  --h3Color: var(--wh3) !important;
+  --h4Color: var(--wh4) !important;
+  --h5Color: var(--wh5) !important;
+  --h6Color: var(--wh6) !important;
+  --h1-color: var(--wh1) !important;
+  --h2-color: var(--wh2) !important;
+  --h3-color: var(--wh3) !important;
+  --h4-color: var(--wh4) !important;
+  --h5-color: var(--wh5) !important;
+  --h6-color: var(--wh6) !important;
+
+  --editorColor: #262220 !important;
+  --editor-color: #262220 !important;
+  --editorColor80: #262220 !important;
+  --editor-color-80: #262220 !important;
+  --editorBgColor: #ffffff !important;
+  --editor-bg-color: #ffffff !important;
+
+  --strongColor: #1d1916 !important;
+  --strong-color: #1d1916 !important;
+  --emColor: inherit !important;
+  --em-color: inherit !important;
+  --blockquoteTextColor: #5e554f !important;
+  --blockquote-text-color: #5e554f !important;
+  --blockquoteBorderColor: var(--accent) !important;
+  --blockquote-border-color: var(--accent) !important;
+  --listMarkerColor: var(--accent) !important;
+  --list-marker-color: var(--accent) !important;
+  --hrColor: #ece2dc !important;
+  --hr-color: #ece2dc !important;
+  --codeBgColor: #f8f1ee !important;
+  --codeBlockBgColor: #f7f5f3 !important;
+  --code-block-bg-color: #f7f5f3 !important;
+  --tableBorderColor: #e0d6cf !important;
+  --table-border-color: #e0d6cf !important;
+  --highlightColor: rgba(254, 240, 199, 0.85) !important;
+  --highlight-color: rgba(254, 240, 199, 0.85) !important;
+  /* 中性暖灰选区，适配所有 --accent 预设不串色 */
+  --selectionColor: rgba(168, 152, 142, 0.22) !important;
+  --selection-color: rgba(168, 152, 142, 0.22) !important;
+
+  --sideBarBgColor: #fcfaf8 !important;
+  --sideBarItemHoverBgColor: #f6efeb !important;
+
+  --editorAreaWidth: 960px !important;
+  --editor-area-width: 960px !important;
+  --editor-content-width: 960px !important;
+
+  /* ---------- Windows 10/11 DirectWrite / ClearType 优先字体栈 ---------- */
+  --mu-font-size: 16px;
+  --mu-font-family: 'Inter', 'Segoe UI Variable Text', 'Segoe UI',
+    'Microsoft YaHei UI', 'Microsoft YaHei', 'Noto Sans SC', sans-serif,
+    'Segoe UI Emoji';
+  --mu-line-height: 1.8;
+  --mu-code-font-family: 'JetBrains Mono', 'Cascadia Code', 'Cascadia Mono',
+    'Sarasa Mono SC', 'Consolas', 'Microsoft YaHei', monospace;
+}
+
+/* ==================================================================
+ * 1. 正文版心、微软雅黑舒展行距与精准段落间距
+ * ================================================================== */
+
+.mu-editor .mu-container,
+.mu-container {
+  max-width: 960px !important;
+  color: #262220 !important;
+  letter-spacing: 0.015em;
+  padding-left: 40px;
+  padding-right: 40px;
+  font-family: var(--mu-font-family);
+  line-height: 1.8 !important;
+  text-rendering: optimizeLegibility;
+}
+
+.mu-container p,
+.mu-container li,
+.mu-container blockquote {
+  line-height: 1.8 !important;
+}
+
+.mu-container > :is(p, blockquote, ul, ol, dl),
+.mu-container > figure.mu-table,
+.mu-container > p.mu-paragraph {
+  margin-top: 0.9em;
+  margin-bottom: 0.9em;
+}
+
+.mu-container li {
+  margin-top: 0.32em;
+  margin-bottom: 0.32em;
+}
+
+.mu-container li > p,
+.mu-container li > p.mu-paragraph {
+  margin-top: 0.22em;
+  margin-bottom: 0.22em;
+}
+
+.mu-container strong,
+.mu-container b {
+  color: #1d1916 !important;
+  font-weight: 700;
+}
+
+/* ==================================================================
+ * 2. 暖调标题层级（H2 色块标签 + 全级别折叠图标防护）
+ * ================================================================== */
+
+.mu-container :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--mu-font-family);
+  margin-bottom: 0.65em;
+  line-height: 1.38 !important;
+  letter-spacing: 0;
+  text-align: left;
+  font-weight: 700;
+}
+
+/* H1：稳重暖炭黑 + 淡暖灰底线 */
+.mu-container h1,
+.mu-container h1 > span.mu-content,
+.mu-container h1 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not(:has(svg)) {
+  color: var(--wh1) !important;
+}
+
+.mu-container h1 {
+  margin-top: 1.6em;
+  margin-bottom: 0.85em;
+  padding-bottom: 0.32em;
+  font-size: 1.85em;
+  border-bottom: 1px solid #e6dcd5;
+}
+
+/* H2：保留橙心招牌 span 盒模型（适配 Windows 125%/150% DPI 缩放无缝贴合） */
+.mu-container h2 {
+  margin-top: 1.75em;
+  margin-bottom: 0.85em;
+  padding: 0;
+  font-size: 1.4em;
+  line-height: 1.35 !important;
+  border-bottom: 1.5px solid var(--accent) !important;
+}
+
+.mu-container h2 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not([class*='toggle']):not([class*='icon']):not([class*='badge']):not([class*='count']):not(:has(svg)) {
+  display: inline-block;
+  max-width: calc(100% - 12px);
+  padding: 3px 13px 2px;
+  margin-right: 8px;
+  margin-bottom: -1px;
+  line-height: 1.35 !important;
+  background: var(--accent) !important;
+  color: #ffffff !important;
+  font-weight: 700;
+  border-radius: 4px 4px 0 0;
+  vertical-align: bottom;
+  box-shadow: 4px 0 0 #efe5df;
+}
+
+.mu-container h2 > :is([class*='fold'], [class*='collapse'], [class*='toggle'], [class*='icon'], [class*='badge'], span:has(svg)) {
+  background: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  box-shadow: none !important;
+}
+
+.mu-container h2 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not([class*='toggle']):not([class*='icon']):not([class*='badge']):not([class*='count']):not(:has(svg)) :is(a, a span, .mu-link, .mu-link *, .mu-reference-link, .mu-reference-link *, em, strong, b, code.mu-inline-rule) {
+  color: #ffffff !important;
+  border-bottom: none !important;
+  text-decoration: none !important;
+}
+
+.mu-container h2 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not([class*='toggle']):not([class*='icon']):not([class*='badge']):not([class*='count']):not(:has(svg)) code.mu-inline-rule {
+  background-color: rgba(255, 255, 255, 0.2) !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+}
+
+/* H3：暖炭黑 + 左侧 2.5px 暖色细竖条 */
+.mu-container h3,
+.mu-container h3 > span.mu-content,
+.mu-container h3 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not(:has(svg)) {
+  color: var(--wh3) !important;
+}
+
+.mu-container h3 {
+  margin-top: 1.45em;
+  padding-left: 10px;
+  font-size: 1.26em;
+  border-left: 2.5px solid var(--accent);
+}
+
+/* H4–H6：克制暖灰阶梯 */
+.mu-container h4,
+.mu-container h4 > span.mu-content,
+.mu-container h4 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not(:has(svg)) {
+  color: var(--wh4) !important;
+}
+
+.mu-container h4 {
+  margin-top: 1.25em;
+  font-size: 1.12em;
+}
+
+.mu-container h5,
+.mu-container h5 > span.mu-content,
+.mu-container h5 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not(:has(svg)) {
+  color: var(--wh5) !important;
+}
+
+.mu-container h5 {
+  margin-top: 1.15em;
+  font-size: 1.02em;
+}
+
+.mu-container h6,
+.mu-container h6 > span.mu-content,
+.mu-container h6 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not(:has(svg)) {
+  color: var(--wh6) !important;
+}
+
+.mu-container h6 {
+  margin-top: 1.15em;
+  font-size: 0.96em;
+}
+
+/* ==================================================================
+ * 3. 引用块、链接、代码块（原生语言选择器零干扰）、行内代码与细滚动条
+ * ================================================================== */
+
+/* 超链接：兼容 @muyajs/core (.mu-link / .mu-reference-link) 与导出 HTML <a>；排除图标/图片链接，颜色与下划线拆分杜绝双重下划线 */
+.mu-container :is(a:not([class*='mu-code-copy']):not([class*='mu-tool']):not([class*='mu-btn']):not(:has(svg)):not(:has(img)), .mu-link, .mu-reference-link, .mu-a-link),
+.mu-container :is(a:not([class*='mu-code-copy']):not([class*='mu-tool']):not([class*='mu-btn']):not(:has(svg)):not(:has(img)), .mu-link, .mu-reference-link, .mu-a-link) :is(span:not(.mu-gray):not(.mu-remove):not(.mu-hide), strong, b, em) {
+  color: var(--accent) !important;
+  cursor: pointer;
+}
+
+.mu-container :is(a:not([class*='mu-code-copy']):not([class*='mu-tool']):not([class*='mu-btn']):not(:has(svg)):not(:has(img)), .mu-link, .mu-reference-link, .mu-a-link) {
+  text-decoration: underline !important;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent) !important;
+}
+
+.mu-container :is(a:not([class*='mu-code-copy']):not([class*='mu-tool']):not([class*='mu-btn']):not(:has(svg)):not(:has(img)), .mu-link, .mu-reference-link, .mu-a-link):hover {
+  text-decoration-color: var(--accent) !important;
+  background-color: color-mix(in srgb, var(--accent) 10%, transparent);
+  border-radius: 3px;
+}
+
+/* TOC 目录链接保持清爽无常驻下划线，仅悬停提示 */
+.mu-container :is(.mu-toc-container, .mu-toc, .table-of-contents) :is(a, .mu-link, .mu-reference-link) {
+  text-decoration: none !important;
+}
+
+.mu-container blockquote {
+  padding: 0.65em 1.15em;
+  color: #5e554f !important;
+  background-color: #fdf7f5 !important;
+  border-left: 3px solid var(--accent) !important;
+  border-radius: 0 5px 5px 0;
+  --codeBlockBgColor: #ffffff;
+  --code-block-bg-color: #ffffff;
+}
+
+/* 引用块内嵌代码块：切换为纯白卡片 + 暖灰细边框，拉开与淡暖引用底色的层次并提升代码对比度 */
+.mu-container blockquote :is(.mu-code-block, pre.mu-code-block, .mu-code-block .CodeMirror) {
+  background-color: #ffffff !important;
+}
+
+.mu-container blockquote :is(.mu-code-block, pre.mu-code-block) {
+  border: 1px solid #e2d5cd !important;
+  box-shadow: 0 1px 3px rgba(90, 62, 48, 0.05);
+}
+
+.mu-container blockquote code.mu-inline-rule {
+  background: #ffffff !important;
+  border-color: #e4d3ca !important;
+}
+
+.mu-container blockquote table {
+  background: #ffffff;
+  border: 1px solid #e2d5cd;
+}
+
+.mu-container blockquote::before {
+  display: none !important;
+}
+
+.mu-container blockquote p,
+.mu-container blockquote p.mu-paragraph {
+  margin-top: 0.45em;
+  margin-bottom: 0.45em;
+}
+
+.mu-container blockquote p:first-child {
+  margin-top: 0;
+}
+
+.mu-container blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* 代码块与特殊容器：不覆盖 padding/overflow，且重置嵌套字距 */
+.mu-code-block,
+.mu-frontmatter,
+.mu-html-container,
+.mu-math-container,
+.mu-diagram-container {
+  border: 1px solid #e4dcd6;
+  border-radius: 8px;
+  letter-spacing: 0;
+}
+
+.mu-code-block code,
+.mu-code-block .mu-code-block-content,
+.mu-code-block .CodeMirror {
+  font-family: var(--mu-code-font-family);
+  line-height: 1.58 !important;
+  letter-spacing: 0;
+}
+
+code.mu-inline-rule {
+  padding: 0.1em 0.35em;
+  color: var(--accent) !important;
+  background: #f8f1ee !important;
+  border: 1px solid #ebd9d2;
+  border-radius: 4px;
+  font-family: var(--mu-code-font-family);
+  font-size: 0.88em;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+.mu-thematic-break:not(.mu-active)::before {
+  border-top: 1px solid #ece2dc !important;
+}
+
+li.mu-task-list-item > input[type='checkbox']::before,
+li.mu-task-list-item > span.mu-task-list-checkbox::before {
+  border-color: var(--accent) !important;
+}
+
+.mu-inline-footnote-identifier {
+  color: var(--accent) !important;
+  background-color: #fdf7f5 !important;
+}
+
+/* 行内/块级数学公式保护：防止正文字距与行高影响 KaTeX 分数线与上下标对齐 */
+.mu-container :is(.katex, .katex *, .mu-inline-math, .mu-math-container) {
+  letter-spacing: 0;
+}
+
+.mu-container :is(.katex, .mu-inline-math) {
+  line-height: normal !important;
+}
+
+.mu-highlight {
+  color: inherit;
+}
+
+.mu-container mark {
+  background: var(--highlightColor);
+  color: inherit;
+  padding: 0.05em 0.2em;
+  border-radius: 3px;
+}
+
+.mu-container img {
+  max-width: 100%;
+  height: auto;
+}
+
+.mu-container .mu-inline-image.center .mu-image-container img {
+  border-radius: 5px;
+  filter: drop-shadow(0 4px 10px rgba(80, 56, 45, 0.08));
+}
+
+/* Electron 细滚动条（替换 Windows 默认 17px 粗条，仅用 ::-webkit-scrollbar） */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: rgba(165, 150, 142, 0.45);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(130, 116, 108, 0.65);
+}
+
+/* ==================================================================
+ * 4. 暖调低噪声表格（CSS Nesting 精简 :has()，固定列宽 + 智能比例）
+ * ================================================================== */
+
+.mu-container figure.mu-table:has(tr > :nth-child(8)) {
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.mu-container table,
+.mu-container .mu-table-inner {
+  width: 100%;
+  table-layout: fixed;
+  font-size: 0.9em;
+  line-height: 1.58;
+  letter-spacing: 0;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.mu-container table:has(tr > :nth-child(8)) {
+  min-width: 1000px;
+}
+
+.mu-container table:has(tr > :nth-child(9)) {
+  min-width: 1120px;
+}
+
+.mu-container table tr :is(th, td) {
+  padding: 0.6em 0.75em;
+  box-sizing: border-box;
+  color: #2f2a27;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.mu-container table thead tr th,
+.mu-container table:not(:has(thead)) tr:first-child :is(th, td) {
+  color: #2c2420 !important;
+  font-weight: 700;
+  vertical-align: middle;
+  background: #f7f2ef !important;
+  border-bottom: 1.5px solid #dfd0c8;
+}
+
+.mu-container table:has(thead) tbody tr:nth-child(even),
+.mu-container table:not(:has(thead)) tr:not(:first-child):nth-child(odd) {
+  background: #fcfaf9;
+}
+
+.mu-container table:has(thead) tbody tr:hover,
+.mu-container table:not(:has(thead)) tr:not(:first-child):hover {
+  background: #f8f2ef;
+}
+
+.mu-container table tr td > :is(p, p.mu-paragraph) {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  line-height: 1.58 !important;
+}
+
+/* 2 列（38% / 62%） */
+.mu-container table:has(tr > :nth-child(2)):not(:has(tr > :nth-child(3))) {
+  & tr:first-child > :nth-child(1) { width: 38%; }
+  & tr:first-child > :nth-child(2) { width: 62%; }
+}
+
+/* 5 列（固定等宽） */
+.mu-container table:has(tr > :nth-child(5)):not(:has(tr > :nth-child(6))) {
+  font-size: 0.92em;
+
+  & tr > :is(th, td) {
+    padding: 0.65em;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+  }
+}
+
+/* 9 列宽表 */
+.mu-container table:has(tr > :nth-child(9)):not(:has(tr > :nth-child(10))) {
+  & tr:first-child > :nth-child(1) { width: 5%; }
+  & tr:first-child > :nth-child(2) { width: 8%; }
+  & tr:first-child > :nth-child(3) { width: 13%; }
+  & tr:first-child > :nth-child(4) { width: 9%; }
+  & tr:first-child > :nth-child(5) { width: 14%; }
+  & tr:first-child > :nth-child(6) { width: 10%; }
+  & tr:first-child > :nth-child(7) { width: 10%; }
+  & tr:first-child > :nth-child(8) { width: 10%; }
+  & tr:first-child > :nth-child(9) { width: 21%; }
+
+  & tr > :is(th, td) {
+    text-align: left !important;
+  }
+
+  & tr > :is(th, td):is(:nth-child(1), :nth-child(2), :nth-child(6), :nth-child(7), :nth-child(8)) {
+    text-align: center !important;
+    vertical-align: middle;
+  }
+
+  & tr > :is(th, td) > * {
+    text-align: inherit !important;
+  }
+
+  & thead tr > th {
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  &:not(:has(thead)) tr:first-child > :is(th, td) {
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+
+  &:has(thead) tbody tr > :is(:nth-child(1), :nth-child(2)),
+  &:not(:has(thead)) tr:not(:first-child) > :is(:nth-child(1), :nth-child(2)) {
+    font-weight: 700;
+  }
+}
+
+/* 所有表格内行内代码统一允许安全折行，防止长文件名/命令溢出邻列 */
+.mu-container table code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+/* 3 列代码/参数/文件说明表（32% / 22% / 46%） */
+.mu-container table:has(td:first-child code):has(tr > :nth-child(3)):not(:has(tr > :nth-child(4))) {
+  font-size: 0.9em;
+  line-height: 1.5;
+  box-shadow: inset 0 0 0 1px #e0d6cf;
+
+  & tr:first-child > :nth-child(1) { width: 32%; }
+  & tr:first-child > :nth-child(2) { width: 22%; }
+  & tr:first-child > :nth-child(3) { width: 46%; }
+
+  & tr > :is(th, td) {
+    text-align: left !important;
+    vertical-align: top;
+  }
+
+  & code {
+    padding: 0.08em 0.3em;
+    border: 1px solid #ebd9d2;
+    border-radius: 3px;
+    background: #f8f1ee !important;
+    color: var(--accent) !important;
+    font-size: 0.9em;
+    line-height: 1.35;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ==================================================================
+ * 5. 可打印 A4 导出样式（PDF / Print）
+ * ================================================================== */
+
+@page {
+  size: A4 portrait;
+  margin: 18mm 16mm;
+}
+
+@media print {
+  * {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #241f1c !important;
+    font-size: 10.5pt !important;
+    line-height: 1.65 !important;
+  }
+
+  .mu-editor .mu-container,
+  .mu-container {
+    width: 100% !important;
+    max-width: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    line-height: 1.65 !important;
+  }
+
+  .mu-container p,
+  .mu-container li,
+  .mu-container blockquote {
+    line-height: 1.65 !important;
+  }
+
+  .mu-container figure.mu-table {
+    overflow: visible !important;
+  }
+
+  .mu-float-wrapper,
+  .mu-quick-insert,
+  .mu-format-picker,
+  .mu-image-toolbar,
+  .mu-table-bar {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .mu-container h1 {
+    font-size: 17.5pt !important;
+  }
+
+  .mu-container > h1:first-child {
+    margin-top: 0 !important;
+  }
+
+  .mu-container h2 {
+    font-size: 13pt !important;
+    padding: 0 !important;
+  }
+
+  .mu-container h2 > span:not(.mu-gray):not(.mu-remove):not(.mu-hide):not([class*='fold']):not([class*='collapse']):not([class*='toggle']):not([class*='icon']):not([class*='badge']):not([class*='count']):not(:has(svg)) {
+    margin-bottom: -1px !important;
+  }
+
+  .mu-container h3 {
+    font-size: 12pt !important;
+  }
+
+  /* 仅防短引用、单行表格与图片被截断；允许长表与长代码块自然跨页 */
+  blockquote,
+  tr,
+  img {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  pre,
+  .mu-code-block {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+    overflow-x: visible !important;
+    font-size: 8.8pt !important;
+  }
+
+  .mu-container table,
+  .mu-container .mu-table-inner {
+    width: 100% !important;
+    min-width: 0 !important;
+    font-size: 8.8pt !important;
+    line-height: 1.45 !important;
+    border-collapse: collapse !important;
+    box-shadow: none !important;
+  }
+
+  thead {
+    display: table-header-group;
+  }
+
+  .mu-container table th,
+  .mu-container table td {
+    padding: 4pt 5pt !important;
+    border: 0.5pt solid #dfd5cf !important;
+    white-space: normal !important;
+  }
+
+  .mu-container table code {
+    white-space: normal !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    filter: none !important;
+  }
+}
