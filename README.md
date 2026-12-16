@@ -1,5 +1,7 @@
 # MarkText Warm Editorial CN
 
+重要说明：本仓库内容全部来源Google Gemini Neon 4，包括README（除了这句话）。 
+
 面向 **MarkText v0.24.0+**（`@muyajs/core`）打造的**暖调编辑风中文主题**，提供 **Ubuntu** 与 **Windows 10/11** 双平台精调版本。
 
 本主题融合了 **Typora 橙心（OrangeHeart）** 的暖色视觉记忆点、**marktext-chinese-theme** 的中文长文舒适排版与低噪声固定列宽表格体系，以及 **Lapis 主题** 的 MarkText 新引擎适配思路，兼顾日常写作流畅度与 A4 PDF 导出美感。
