@@ -1,6 +1,6 @@
 # MarkText Warm Editorial CN
 
-重要说明：本仓库内容全部来源Google Gemini Neon 4，包括README（除了这句话）。 
+重要说明：本仓库内容全部来源Google Gemini Neon 4，包括README。 
 
 面向 **MarkText v0.24.0+**（`@muyajs/core`）打造的**暖调编辑风中文主题**，提供 **Ubuntu** 与 **Windows 10/11** 双平台精调版本。
 
